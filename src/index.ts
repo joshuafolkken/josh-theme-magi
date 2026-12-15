@@ -1,73 +1,24 @@
-import {
-	run_board_theme_addon_api,
-	type Palette,
-	type Sound,
-	type ThemeAddon,
-	type ThemeApi,
-	type ThemeColors,
-	type ThemeModule,
-} from '@joshuafolkken/kit/theme'
+import type { ThemeAddon } from '@joshuafolkken/kit/theme'
+import { data } from './data'
+import { sound } from './sound'
+import { theme } from './theme'
 
-// The magi theme as an add-on: its names, its row of the theme definitions as data and its factory.
-// A starting point from `josh theme:new`: its name pulsing over the base board, and one plain tone
-// everywhere. Writing it: kit's `docs/board-theme-authoring.md`.
+// The package's one export kit reads: the MAGI theme as an add-on — its names, its row of the theme
+// definitions as data and its factory.
 
-/* eslint-disable @typescript-eslint/no-magic-numbers -- colors and a palette are their numbers */
-
-const { beep, fg, one, put_level } = run_board_theme_addon_api
-const TITLE = 'MAGI'
-const INK = '200;200;200'
-const COLORS: ThemeColors = {
-	body: INK,
-	hi: INK,
-	notice: INK,
-	ok: INK,
-	red: INK,
-	rule: INK,
-	type: INK,
-	warn: INK,
-}
-
-const TONE: Sound = one(0.1, beep(880, 60, 'sine', { decay_ms: 40 }))
-const PALETTE: Palette = {
-	name: 'magi',
-	notice: { call: TONE, bed: { peak: 0.05, from_gain: 1 }, peak: TONE, close: TONE },
-	row: { start: TONE, during: { peak: 0.05, from_gain: 1 }, end: TONE },
-	appear: TONE,
-	vanish: TONE,
-}
-
-const BRIGHT = fg('255;255;255')
-const DIM = fg('110;110;110')
-const PULSE_TICKS = 10
-
-// The theme's name on the level line, pulsing between two inks: the motion an idle board keeps.
-function pulse(tick: number): string {
-	return Math.floor(tick / PULSE_TICKS) % 2 === 0 ? BRIGHT : DIM
-}
-
-// The theme the board draws: its colors over the base board, and its name pulsing.
-function theme(api: ThemeApi): ThemeModule {
-	return {
-		name: TITLE,
-		colors: COLORS,
-		draw: (grid, _state, tick) => {
-			put_level(grid, api.layout.level_spot, ` ${TITLE}`, pulse(tick))
-		},
-	}
-}
+const { MAGI_OPEN, TITLE_LETTER_MS } = data
+const { MAGI, MAGI_CONFIRM, MAGI_LETTER } = sound
 
 const ADDON: ThemeAddon<'magi'> = {
 	api: 1,
 	value: 'magi',
-	aliases: [],
-	// The board shows `josh-magi`; set `display: '<name>'` here to show `josh-<name>` instead, which
-	// `--theme` then also reads.
+	aliases: ['evangelion', 'eva'],
 	def: {
-		intro: { line: TITLE, letter_ms: 50 },
-		sound: { palette: PALETTE, letter: TONE, end: TONE },
+		// The opening types its own title, so its sound counts that title's letters.
+		intro: { line: MAGI_OPEN.title, letter_ms: TITLE_LETTER_MS },
+		sound: { palette: MAGI, letter: MAGI_LETTER, end: MAGI_CONFIRM },
 	},
-	factory: theme,
+	factory: theme.theme,
 }
 
 export { ADDON }

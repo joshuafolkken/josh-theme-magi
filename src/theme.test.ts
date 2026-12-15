@@ -9,31 +9,37 @@ import { theme } from './theme'
 
 const {
 	HOST,
-	check_problems,
 	demo_factory_of,
+	expect_demo_check,
 	expect_demo_snaps,
 	expect_level_at_edge,
 	level_moved,
 	snaps_of,
 } = run_board_theme_addon_testing
 const SNAPS = snaps_of(readFileSync(new URL('__snapshots__/magi-snaps.jsonl.gz', import.meta.url)))
-const LEVEL = /CONDITION [A-Z]+|MAGI DELIBERATING|POWER CUT|RESULT \d\/3 PASSED/u
+// `LEVELS.magi` and `ALLOWANCES.magi` of kit's `run-board-theme-demo-allowance-fixture.ts`.
+const LEVELS = {
+	magi: /CONDITION [A-Z]+|MAGI DELIBERATING|POWER CUT|RESULT \d\/3 PASSED/u,
+} as const
+const ALLOWANCES = { magi: level_moved(LEVELS.magi) } as const
+const DEMO_SNAP_COUNT = 72
 
 describe('theme.theme', () => {
 	it('matches the demo', () => {
-		expect(SNAPS).toHaveLength(72)
-		expect_demo_snaps(demo_factory_of(ADDON), SNAPS, level_moved(LEVEL))
+		expect(SNAPS).toHaveLength(DEMO_SNAP_COUNT)
+		expect_demo_snaps(demo_factory_of(ADDON), SNAPS, ALLOWANCES.magi)
 	})
 
 	it('ends its level display at the rule’s right end', () => {
 		expect(() => {
-			expect_level_at_edge(ADDON.factory, SNAPS, LEVEL)
+			expect_level_at_edge(ADDON.factory, SNAPS, LEVELS.magi)
 		}).not.toThrow()
 	})
 
-	// The demo's DEMO_CHECK, as `expect_demo_check` runs it.
 	it('builds every frame', () => {
-		expect(check_problems(ADDON.factory)).toStrictEqual([])
+		expect(() => {
+			expect_demo_check(ADDON.factory)
+		}).not.toThrow()
 	}, 60_000)
 
 	it('leaves its board unnamed, kit’s to name, and names its capitals and spinner as the demo does', () => {
